@@ -1,7 +1,9 @@
 {
   "dependencies": {
-    "expo": "^55.0.24",
+    "expo": "~55.0.25",
     "expo-dev-client": "~55.0.35",
+    "react": "19.2.0",
+    "react-native": "0.83.6",
     "react-native-health-connect": "^3.5.3"
   }
 }
