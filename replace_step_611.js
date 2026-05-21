@@ -1,0 +1,1 @@
+"  // --- 4.5 PROFILE INITIALIZER & GET SYNC ---\n  const fetchPatientProfile = async () => {\n    try {\n      const response = await fetch(`${BACKEND_URL}/profile?user_id=${patientId}`);"

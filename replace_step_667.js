@@ -1,0 +1,1 @@
+"      const response = await fetch(`${BACKEND_URL}/analysis/analyze/ppg-video`, {\n        method: 'POST',\n        body: formData,\n        headers: { 'Content-Type': 'multipart/form-data' },\n      });"

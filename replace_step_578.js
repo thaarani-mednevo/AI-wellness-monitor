@@ -1,0 +1,2 @@
+"        <TouchableOpacity \n          style={[styles.saveProfileBtn, { marginTop: 20 }]} \n          onPress={async () => {\n            const payload = {\n              name: profile.name,\n              age: parseInt(profile.age) || 25,\n              g
+<truncated 2731 bytes>

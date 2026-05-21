@@ -1,0 +1,2 @@
+"  if (!patientId) {\n    return (\n      <View style={[styles.container, { justifyContent: 'center', padding: 25 }]}>\n        <StatusBar barStyle=\"light-content\" />\n        \n        {/* Header logo */}\n        <View style={{ alignItems: 'center', ma
+<truncated 10553 bytes>

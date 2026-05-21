@@ -1,0 +1,2 @@
+"          if (ws.current?.readyState === WebSocket.OPEN) {\n            ws.current.send(JSON.stringify({\n              source: 'mobile',\n              user_id: patientId.toLowerCase(),\n              hr: nextVitals.hr,\n              breathing_rate: nex
+<truncated 298 bytes>

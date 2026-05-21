@@ -1,0 +1,1 @@
+"      const video = await cameraRef.current.recordAsync({\n        maxDuration: 10,\n        mute: true\n      });"

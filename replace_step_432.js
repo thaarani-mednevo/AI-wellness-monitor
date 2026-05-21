@@ -1,0 +1,2 @@
+"  }, [workoutActive]);\n\n  const handleMobileOnboard = async () => {\n    if (!regName.trim()) {\n      setRegError('Please enter your name');\n      return;\n    }\n    setRegError('');\n    const randomSuffix = Math.floor(1000 + Math.random() * 9000);\
+<truncated 4695 bytes>

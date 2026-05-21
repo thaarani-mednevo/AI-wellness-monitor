@@ -1,0 +1,2 @@
+"      if (response.ok && data && data.name) {\n        setPatientId(cleanId);\n        setProfile({\n          name: data.name || cleanId,\n          age: String(data.age || '25'),\n          gender: data.gender || 'Female',\n          weight: String(data
+<truncated 913 bytes>

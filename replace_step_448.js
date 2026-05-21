@@ -1,0 +1,1 @@
+"import { \n  StyleSheet, Text, View, TouchableOpacity, ScrollView, \n  Dimensions, Animated, StatusBar, Platform, TextInput,\n  ActivityIndicator, KeyboardAvoidingView, Switch, Alert\n} from 'react-native';"

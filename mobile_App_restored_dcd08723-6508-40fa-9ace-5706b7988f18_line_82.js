@@ -1,0 +1,2 @@
+"import React, { useState, useEffect, useRef } from 'react';\nimport { \n  StyleSheet, Text, View, TouchableOpacity, ScrollView, \n  Dimensions, Animated, StatusBar, Platform, TextInput,\n  ActivityIndicator, KeyboardAvoidingView, Switch\n} from 'react-nat
+<truncated 61776 bytes>

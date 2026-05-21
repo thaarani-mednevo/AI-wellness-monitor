@@ -1,0 +1,2 @@
+"      <Text style={styles.greetingHeader}>Profile Settings</Text>\n      <Text style={styles.greetingSub}>Customize your dashboard goals.</Text>\n\n      <View style={{ backgroundColor: '#1e293b', padding: 18, borderRadius: 20, borderWidth: 1, borderColor
+<truncated 1409 bytes>

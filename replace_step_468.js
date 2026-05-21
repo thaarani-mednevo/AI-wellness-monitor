@@ -1,0 +1,1 @@
+"    try {\n      const response = await fetch(`${BACKEND_URL}/health/monitor?user_id=${patientId}`);\n      const data = await response.json();"

@@ -1,0 +1,2 @@
+"  // --- Onboarding & Profile State ---\n  const [patientId, setPatientId] = useState('');\n  const [onboardChoice, setOnboardChoice] = useState(null); // 'register' or 'connect'\n  const [connectId, setConnectId] = useState('');\n  const [connectError, s
+<truncated 569 bytes>

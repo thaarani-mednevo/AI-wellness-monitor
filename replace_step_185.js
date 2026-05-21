@@ -1,0 +1,2 @@
+"  // --- 2B. EFFECT FOR DYNAMIC WEBSOCKET LIFECYCLE ---\n  useEffect(() => {\n    setupWebSocket();\n    fetchPatientProfile();\n    return () => {\n      if (ws.current) {\n        try { ws.current.close(); } catch (err) {}\n      }\n    };\n  }, [server
+<truncated 17 bytes>

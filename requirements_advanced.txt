@@ -1,0 +1,53 @@
+heartpy
+neurokit2
+numpy
+scipy
+opencv-python
+tensorflow
+
+
+
+# requirements.txt
+# ─────────────────────────────────────────
+# Core
+faster-whisper>=1.0.0
+sounddevice>=0.4.6
+scipy>=1.11.0
+numpy>=1.24.0
+
+# VAD
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# LLM
+ollama>=0.2.0
+
+# TTS
+piper-tts>=1.2.0
+edge-tts>=6.1.9        # fallback TTS (needs internet)
+pygame>=2.5.0
+
+# Wake Word
+pvporcupine>=3.0.0
+
+# Memory (optional)
+redis>=5.0.0
+
+# ─────────────────────────────────────────
+# setup.sh  (run this ONCE)
+# ─────────────────────────────────────────
+# pip install -r requirements.txt
+#
+# # Download Piper model (Indian English)
+# mkdir -p piper_models
+# wget -O piper_models/en_IN-indic_voices-medium.onnx \
+#   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_IN/indic_voices/medium/en_IN-indic_voices-medium.onnx
+# wget -O piper_models/en_IN-indic_voices-medium.onnx.json \
+#   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_IN/indic_voices/medium/en_IN-indic_voices-medium.onnx.json
+#
+# # Pull Ollama models
+# ollama pull phi3:mini
+# ollama pull llama3.2:1b
+#
+# # Test run
+# python main.py

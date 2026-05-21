@@ -1,0 +1,1 @@
+"      const response = await fetch(`${BACKEND_URL}/analysis/analyze/respiration-audio`, {\n        method: 'POST',\n        body: formData,\n        headers: { 'Content-Type': 'multipart/form-data' },\n      });"

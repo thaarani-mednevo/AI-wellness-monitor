@@ -1,0 +1,2 @@
+"  const fetchPatientProfile = async () => {\n    try {\n      const response = await fetch(`${BACKEND_URL}/profile?user_id=${patientId}`);\n      const data = await response.json();\n      if (data && data.name) {\n        setProfile({\n          name: da
+<truncated 1370 bytes>

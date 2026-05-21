@@ -1,0 +1,1 @@
+"    }, 3000); // Oscillation triggers every 3 seconds for a clean dynamic live effect!\n\n    return () => clearInterval(liveSensorInterval);\n  }, [isTestingPulse, isTestingBreathing, workoutActive, patientId]);"
