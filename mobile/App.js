@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   StyleSheet, Text, View, TouchableOpacity, ScrollView,
   Dimensions, Animated, StatusBar, Platform, TextInput,
-  ActivityIndicator, KeyboardAvoidingView, Alert
+  ActivityIndicator, KeyboardAvoidingView, Alert, Vibration
 } from 'react-native';
 import { Camera, CameraView } from 'expo-camera';
 import { Audio } from 'expo-av';
@@ -16,6 +16,7 @@ import {
   PhoneCall, Info, Plus, Pill, Moon, Stethoscope,
   Mic, MicOff
 } from 'lucide-react-native';
+
 
 // ─── Google Health Connect (Android) ────────────────────────────────────────
 let hcInitialize, hcRequestPermission, hcReadRecords;
@@ -62,6 +63,7 @@ export default function App() {
   const [vitals, setVitals] = useState({
     hr: 72, sleep: 7.0, steps: 0, hydration: 1.5,
     breathing_rate: 16, hrv: 45, bp: '120/80',
+    spo2: 98, temp: 36.6,
     recovery: 85, energy: 90, stress: 25, calories: 0,
     ai_insight: "Everything is stable. I'm keeping a gentle watch on your vitals."
   });
@@ -79,9 +81,9 @@ export default function App() {
 
   // ── MEDICATIONS ───────────────────────────────────────────────────────────
   const [medications, setMedications] = useState([
-    { id: 1, name: 'Morning Medication',   time: '08:00 AM', taken: false, color: '#10b981' },
+    { id: 1, name: 'Morning Medication', time: '08:00 AM', taken: false, color: '#10b981' },
     { id: 2, name: 'Afternoon Medication', time: '01:00 PM', taken: false, color: '#f59e0b' },
-    { id: 3, name: 'Night Medication',     time: '09:00 PM', taken: false, color: '#8b5cf6' },
+    { id: 3, name: 'Night Medication', time: '09:00 PM', taken: false, color: '#8b5cf6' },
   ]);
   const [lastMedResetDate, setLastMedResetDate] = useState(new Date().toDateString());
   const [isScanningPrescription, setIsScanningPrescription] = useState(false);
@@ -139,7 +141,7 @@ export default function App() {
     Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, { toValue: 1.15, duration: 400, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 1.0,  duration: 400, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1.0, duration: 400, useNativeDriver: true }),
       ])
     ).start();
   }, []);
@@ -256,39 +258,39 @@ export default function App() {
           if (data.vitals) {
             setVitals(v => ({
               ...v,
-              hr:             data.vitals.heart_rate?.value      ?? v.hr,
-              breathing_rate: data.vitals.breathing_rate?.value  ?? v.breathing_rate,
-              steps:          data.vitals.steps?.value           ?? v.steps,
-              sleep:          data.vitals.sleep?.value           ?? v.sleep,
-              hydration:      data.vitals.hydration?.value       ?? v.hydration,
-              bp:             data.vitals.bp?.value ?? data.vitals.blood_pressure?.value ?? v.bp,
-              hrv:            data.vitals.hrv?.value             ?? v.hrv,
-              calories:       data.vitals.calories?.value        ?? v.calories,
-              recovery:       data.scores?.recovery              ?? v.recovery,
-              energy:         data.scores?.energy                ?? v.energy,
-              stress:         data.scores?.stress                ?? v.stress,
-              ai_insight:     data.ai_insight                    ?? v.ai_insight,
+              hr: data.vitals.heart_rate?.value ?? v.hr,
+              breathing_rate: data.vitals.breathing_rate?.value ?? v.breathing_rate,
+              steps: data.vitals.steps?.value ?? v.steps,
+              sleep: data.vitals.sleep?.value ?? v.sleep,
+              hydration: data.vitals.hydration?.value ?? v.hydration,
+              bp: data.vitals.bp?.value ?? data.vitals.blood_pressure?.value ?? v.bp,
+              hrv: data.vitals.hrv?.value ?? v.hrv,
+              calories: data.vitals.calories?.value ?? v.calories,
+              recovery: data.scores?.recovery ?? v.recovery,
+              energy: data.scores?.energy ?? v.energy,
+              stress: data.scores?.stress ?? v.stress,
+              ai_insight: data.ai_insight ?? v.ai_insight,
             }));
           }
           // ── VITALS: flat format (from web dashboard directly) ─────────
           else if (data.source === 'web' && data.hr !== undefined) {
             setVitals(v => ({
               ...v,
-              hr:             data.hr             ?? v.hr,
-              sleep:          data.sleep          ?? v.sleep,
-              steps:          data.steps          ?? v.steps,
-              hydration:      data.hydration      ?? v.hydration,
+              hr: data.hr ?? v.hr,
+              sleep: data.sleep ?? v.sleep,
+              steps: data.steps ?? v.steps,
+              hydration: data.hydration ?? v.hydration,
               breathing_rate: data.breathing_rate ?? v.breathing_rate,
-              hrv:            data.hrv            ?? v.hrv,
-              bp:             data.bp             ?? v.bp,
-              calories:       data.calories       ?? v.calories,
+              hrv: data.hrv ?? v.hrv,
+              bp: data.bp ?? v.bp,
+              calories: data.calories ?? v.calories,
             }));
           }
 
           // ── MEDICATIONS sync from web ──────────────────────────────────
           if (data.reminders && Array.isArray(data.reminders)) {
             setMedications(data.reminders.map((med, index) => ({
-              id:    med.id    || index + 1,
+              id: med.id || index + 1,
               color: med.color || ['#10b981', '#f59e0b', '#8b5cf6'][index % 3],
               ...med
             })));
@@ -323,10 +325,10 @@ export default function App() {
             if (data.checkup_result.vitals) {
               setVitals(v => ({
                 ...v,
-                hr:        data.checkup_result.vitals.hr               ?? v.hr,
-                bp:        data.checkup_result.vitals.bp               ?? v.bp,
-                steps:     data.checkup_result.vitals.steps            ?? v.steps,
-                sleep:     data.checkup_result.vitals.sleep_hours      ?? v.sleep,
+                hr: data.checkup_result.vitals.hr ?? v.hr,
+                bp: data.checkup_result.vitals.bp ?? v.bp,
+                steps: data.checkup_result.vitals.steps ?? v.steps,
+                sleep: data.checkup_result.vitals.sleep_hours ?? v.sleep,
                 hydration: data.checkup_result.vitals.hydration_liters ?? v.hydration,
               }));
             }
@@ -380,14 +382,14 @@ export default function App() {
       wsRef.current.send(JSON.stringify({
         source: 'mobile',
         user_id: patientId,
-        hr:             updatedVitals.hr,
-        sleep:          updatedVitals.sleep,
-        steps:          updatedVitals.steps,
-        hydration:      updatedVitals.hydration,
+        hr: updatedVitals.hr,
+        sleep: updatedVitals.sleep,
+        steps: updatedVitals.steps,
+        hydration: updatedVitals.hydration,
         breathing_rate: updatedVitals.breathing_rate,
-        hrv:            updatedVitals.hrv,
-        bp:             updatedVitals.bp,
-        calories:       updatedVitals.calories,
+        hrv: updatedVitals.hrv,
+        bp: updatedVitals.bp,
+        calories: updatedVitals.calories,
       }));
     }
   };
@@ -413,22 +415,22 @@ export default function App() {
 
       const stats = data.stats || data;
       const fetchedProfile = {
-        name:          stats.name                    || 'User',
-        age:           stats.age                     || 24,
-        gender:        stats.gender                  || 'Female',
-        bloodGroup:    stats.blood_group             || 'O+',
-        conditions:    stats.conditions              || 'None',
-        allergies:     stats.allergies               || 'None',
-        phone:         stats.phone_number            || 'Not Provided',
-        email:         stats.email                   || 'Not Provided',
-        emergencyName: stats.emergency_contact_name  || 'Not Provided',
-        emergencyPhone:stats.emergency_contact_phone || 'Not Provided',
-        relationship:  stats.relationship            || 'Not Provided',
-        city:          stats.city                    || 'Not Provided',
-        state:         stats.state                   || 'Not Provided',
-        country:       stats.country                 || 'Not Provided',
-        pincode:       stats.pincode                 || 'Not Provided',
-        reports:       data.reports                  || []
+        name: stats.name || 'User',
+        age: stats.age || 24,
+        gender: stats.gender || 'Female',
+        bloodGroup: stats.blood_group || 'O+',
+        conditions: stats.conditions || 'None',
+        allergies: stats.allergies || 'None',
+        phone: stats.phone_number || 'Not Provided',
+        email: stats.email || 'Not Provided',
+        emergencyName: stats.emergency_contact_name || 'Not Provided',
+        emergencyPhone: stats.emergency_contact_phone || 'Not Provided',
+        relationship: stats.relationship || 'Not Provided',
+        city: stats.city || 'Not Provided',
+        state: stats.state || 'Not Provided',
+        country: stats.country || 'Not Provided',
+        pincode: stats.pincode || 'Not Provided',
+        reports: data.reports || []
       };
       setProfile(fetchedProfile);
 
@@ -438,12 +440,12 @@ export default function App() {
           source: 'mobile',
           user_id: patientId,
           profile_update: {
-            name:        fetchedProfile.name,
-            age:         fetchedProfile.age,
-            gender:      fetchedProfile.gender,
+            name: fetchedProfile.name,
+            age: fetchedProfile.age,
+            gender: fetchedProfile.gender,
             blood_group: fetchedProfile.bloodGroup,
-            conditions:  fetchedProfile.conditions,
-            allergies:   fetchedProfile.allergies,
+            conditions: fetchedProfile.conditions,
+            allergies: fetchedProfile.allergies,
           }
         }));
       }
@@ -458,19 +460,19 @@ export default function App() {
 
       setVitals(prev => ({
         ...prev,
-        hr:             stats.hr             || prev.hr,
-        sleep:          stats.sleep_hours    || prev.sleep,
-        steps:          stats.steps_today    || prev.steps,
-        bp:             stats.bp             || prev.bp,
+        hr: stats.hr || prev.hr,
+        sleep: stats.sleep_hours || prev.sleep,
+        steps: stats.steps_today || prev.steps,
+        bp: stats.bp || prev.bp,
         breathing_rate: stats.breathing_rate || prev.breathing_rate,
-        hrv:            stats.hrv            || prev.hrv,
-        hydration:      stats.hydration      || prev.hydration,
+        hrv: stats.hrv || prev.hrv,
+        hydration: stats.hydration || prev.hydration,
       }));
 
-      if (data.latest_routine_result)  setRoutineResult(data.latest_routine_result);
-      if (data.latest_appointment)     setAppointmentConfirmed(data.latest_appointment);
-      if (data.latest_checkup_result)  setSosResult(data.latest_checkup_result);
-      if (data.latest_skin_analysis)   setSkinAnalysisResult(data.latest_skin_analysis);
+      if (data.latest_routine_result) setRoutineResult(data.latest_routine_result);
+      if (data.latest_appointment) setAppointmentConfirmed(data.latest_appointment);
+      if (data.latest_checkup_result) setSosResult(data.latest_checkup_result);
+      if (data.latest_skin_analysis) setSkinAnalysisResult(data.latest_skin_analysis);
       if (data.latest_hrv_result) {
         const sdnn = parseInt(data.latest_hrv_result.sdnn) || 0;
         if (sdnn > 0) setVitals(v => ({ ...v, hrv: sdnn }));
@@ -498,11 +500,11 @@ export default function App() {
       }
 
       const granted = await hcRequestPermission([
-        { recordType: 'Steps',                accessType: 'read' },
-        { recordType: 'SleepSession',         accessType: 'read' },
-        { recordType: 'HeartRate',            accessType: 'read' },
+        { recordType: 'Steps', accessType: 'read' },
+        { recordType: 'SleepSession', accessType: 'read' },
+        { recordType: 'HeartRate', accessType: 'read' },
         { recordType: 'ActiveCaloriesBurned', accessType: 'read' },
-        { recordType: 'TotalCaloriesBurned',  accessType: 'read' },
+        { recordType: 'TotalCaloriesBurned', accessType: 'read' },
       ]);
 
       if (!granted || granted.length === 0) {
@@ -571,10 +573,10 @@ export default function App() {
       setVitals(prev => {
         const updated = {
           ...prev,
-          steps:    totalSteps      > 0      ? totalSteps    : prev.steps,
-          sleep:    totalSleepHours > 0      ? totalSleepHours : prev.sleep,
-          hr:       latestHR        !== null  ? latestHR      : prev.hr,
-          calories: totalCalories   > 0      ? totalCalories : (prev.calories ?? 0),
+          steps: totalSteps > 0 ? totalSteps : prev.steps,
+          sleep: totalSleepHours > 0 ? totalSleepHours : prev.sleep,
+          hr: latestHR !== null ? latestHR : prev.hr,
+          calories: totalCalories > 0 ? totalCalories : (prev.calories ?? 0),
         };
         sendVitals(updated);
         return updated;
@@ -633,8 +635,8 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id:     patientId,
-          date:        new Date().toDateString(),
+          user_id: patientId,
+          date: new Date().toDateString(),
           medications: updated.map(m => ({ name: m.name, time: m.time, taken: m.taken })),
           taken_count: updated.filter(m => m.taken).length,
           total_count: updated.length,
@@ -835,63 +837,46 @@ export default function App() {
     setIsSosLoading(true); setSosResult(null);
 
     try {
-      const response = await fetch(`http://${serverIp}:8000/alerts/vitals`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id:          patientId,
-          hr:               parseInt(sosData.hr || '75'),
-          spo2:             parseInt(sosData.spo2 || '98'),
-          bp_sys:           parseInt(sosData.bp_sys || '120'),
-          bp_dia:           parseInt(sosData.bp_dia || '80'),
-          temp:             parseFloat(sosData.temp || '36.6'),
-          rr:               parseInt(sosData.rr || '18'),
-          glucose:          parseInt(sosData.glucose || '100'),
-          sleep_hours:      parseFloat(sosData.sleep_hours || '8'),
-          steps:            parseInt(sosData.steps || '0'),
-          hydration_liters: parseFloat(sosData.hydration_liters || '2.0'),
-        })
-      });
-      if (!response.ok) throw new Error('SOS API error');
-      const data = await response.json();
-      setSosResult(data);
+      // Dummy response for SOS as requested
+      const dummyData = {
+        status: 'Emergency Alert',
+        message: 'Alarm Sent bypass active.',
+        recommendation: 'Caretaker notified immediately.',
+        call_ambulance: true
+      };
+      setSosResult(dummyData);
 
       // broadcast checkup result to web dashboard
       if (wsRef.current?.readyState === WebSocket.OPEN) {
         wsRef.current.send(JSON.stringify({
           source: 'mobile', user_id: patientId,
-          checkup_result: { ...data, vitals: sosData }
+          checkup_result: { ...dummyData, vitals: sosData }
         }));
       }
-
-      await syncProfilePatch({
-        latest_checkup_result: data,
-        stats: {
-          hr:          parseInt(sosData.hr || '75'),
-          bp:          `${sosData.bp_sys || '120'}/${sosData.bp_dia || '80'}`,
-          steps_today: parseInt(sosData.steps || '0'),
-          sleep_hours: parseFloat(sosData.sleep_hours || '8'),
-          hydration:   parseFloat(sosData.hydration_liters || '2.0'),
-        }
-      });
 
       setVitals(v => {
         const updated = {
           ...v,
-          hr:        parseInt(sosData.hr || '75'),
-          bp:        `${sosData.bp_sys || '120'}/${sosData.bp_dia || '80'}`,
-          steps:     parseInt(sosData.steps || '0'),
-          sleep:     parseFloat(sosData.sleep_hours || '8'),
+          hr: parseInt(sosData.hr || '75'),
+          bp: `${sosData.bp_sys || '120'}/${sosData.bp_dia || '80'}`,
+          spo2: parseInt(sosData.spo2 || '98'),
+          temp: parseFloat(sosData.temp || '36.6'),
+          breathing_rate: parseInt(sosData.rr || '18'),
+          steps: parseInt(sosData.steps || '0'),
+          sleep: parseFloat(sosData.sleep_hours || '8'),
           hydration: parseFloat(sosData.hydration_liters || '2.0'),
         };
         sendVitals(updated);
         return updated;
       });
 
-      Alert.alert('Analysis Success', `${data.status}\n\n${data.recommendation}`);
+      Vibration.vibrate([1000, 1000, 1000, 1000, 1000]);
+      Alert.alert('🚨 ALARM SENT', `Ambulance service and caretaker have been notified! (Dummy Mode)`, [{ text: 'OK' }]);
     } catch (err) {
       Alert.alert('Analysis Failed', 'Could not connect to server. Check your PC IP.');
     } finally { setIsSosLoading(false); }
   };
+  
 
   // ══════════════════════════════════════════════════════════════════════════
   // 10. ROUTINE SUBMIT — FIXED with WS broadcast
@@ -904,12 +889,12 @@ export default function App() {
       const response = await fetch(`http://${serverIp}:8000/records/analyze`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          q1_chest_pain:        routineData.q1,
-          q2_headache_dizziness:routineData.q2,
-          q3_fever:             routineData.q3,
-          q4_pain_level:        parseInt(routineData.painLevel) || 1,
-          q5_duration:          routineData.duration,
-          additional_notes:     routineData.notes,
+          q1_chest_pain: routineData.q1,
+          q2_headache_dizziness: routineData.q2,
+          q3_fever: routineData.q3,
+          q4_pain_level: parseInt(routineData.painLevel) || 1,
+          q5_duration: routineData.duration,
+          additional_notes: routineData.notes,
         })
       });
       if (!response.ok) throw new Error('Routine API error');
@@ -945,9 +930,9 @@ export default function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           doctor_id: appointmentForm.doctorId,
-          date:      appointmentForm.date || new Date().toISOString().split('T')[0],
-          time:      appointmentForm.time,
-          reason:    appointmentForm.reason || 'Routine follow-up',
+          date: appointmentForm.date || new Date().toISOString().split('T')[0],
+          time: appointmentForm.time,
+          reason: appointmentForm.reason || 'Routine follow-up',
         })
       });
       if (!response.ok) throw new Error('Booking API error');
@@ -1043,14 +1028,14 @@ export default function App() {
                 if (actionObj.action === 'navigate') {
                   const t = actionObj.target.toLowerCase();
                   if (t.includes('profile') || t.includes('settings')) setActiveTab('settings');
-                  else if (t.includes('dashboard'))                    setActiveTab('dashboard');
+                  else if (t.includes('dashboard')) setActiveTab('dashboard');
                   else if (t.includes('clinical') || t.includes('checks')) setActiveTab('clinical');
-                  else if (t.includes('chat') || t.includes('coach'))  setActiveTab('chat');
-                  else if (t.includes('meds'))                         setActiveTab('meds');
+                  else if (t.includes('chat') || t.includes('coach')) setActiveTab('chat');
+                  else if (t.includes('meds')) setActiveTab('meds');
                 } else if (actionObj.action === 'speak') {
                   const userSaidText = data.text || 'Voice Command';
-                  const userMsg  = { id: Date.now(),     sender: 'user', text: userSaidText };
-                  const aiReply  = { id: Date.now() + 1, sender: 'ai',   text: actionObj.reply };
+                  const userMsg = { id: Date.now(), sender: 'user', text: userSaidText };
+                  const aiReply = { id: Date.now() + 1, sender: 'ai', text: actionObj.reply };
                   setChatMessages(prev => [...prev, userMsg, aiReply]);
                   if (wsRef.current?.readyState === WebSocket.OPEN) {
                     wsRef.current.send(JSON.stringify({ source: 'mobile', user_id: patientId, chat_message: userMsg }));
@@ -1124,7 +1109,11 @@ export default function App() {
   // MAIN APP
   // ══════════════════════════════════════════════════════════════════════════
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 25}
+    >
       <StatusBar barStyle="light-content" />
 
       {/* HEADER */}
@@ -1158,9 +1147,9 @@ export default function App() {
             <Text style={styles.tabSectionTitle}>DAILY WELLNESS SCORES</Text>
             <View style={styles.scoresRow}>
               {[
-                { label: 'ENERGY',   value: vitals.energy,   color: '#818cf8', Icon: Zap      },
-                { label: 'RECOVERY', value: vitals.recovery, color: '#f43f5e', Icon: Heart     },
-                { label: 'STRESS',   value: vitals.stress,   color: '#10b981', Icon: Activity  },
+                { label: 'ENERGY', value: vitals.energy, color: '#818cf8', Icon: Zap },
+                { label: 'RECOVERY', value: vitals.recovery, color: '#f43f5e', Icon: Heart },
+                { label: 'STRESS', value: vitals.stress, color: '#10b981', Icon: Activity },
               ].map(s => (
                 <View key={s.label} style={[styles.scoreCard, { borderColor: s.color }]}>
                   <s.Icon size={22} color={s.color} style={{ marginBottom: 8 }} />
@@ -1199,7 +1188,60 @@ export default function App() {
                 <Text style={styles.widgetValue}>{vitals.calories ?? 0} <Text style={styles.unit}>kcal</Text></Text>
                 <Text style={styles.widgetDesc}>Active energy today</Text>
               </View>
+
+              {/* BP */}
+              <View style={styles.widgetCard}>
+                <View style={styles.widgetHeader}><Activity size={18} color="#6366f1" /><Text style={styles.widgetTitle}>BLOOD PRESSURE</Text></View>
+                <Text style={styles.widgetValue}><Text style={{ fontSize: 20 }}>{vitals.bp}</Text></Text>
+                <Text style={styles.widgetDesc}>mmHg (sys/dia)</Text>
+              </View>
+
+              {/* SpO2 */}
+              <View style={styles.widgetCard}>
+                <View style={styles.widgetHeader}><Droplets size={18} color="#0ea5e9" /><Text style={styles.widgetTitle}>SPO2</Text></View>
+                <Text style={styles.widgetValue}>{vitals.spo2 ?? 98} <Text style={styles.unit}>%</Text></Text>
+                <Text style={styles.widgetDesc}>{(vitals.spo2 ?? 98) >= 95 ? 'Normal oxygen level' : 'Low — seek care'}</Text>
+              </View>
+
+              {/* Temperature */}
+              <View style={[styles.widgetCard, { width: '100%' }]}>
+                <View style={styles.widgetHeader}><Zap size={18} color="#f59e0b" /><Text style={styles.widgetTitle}>BODY TEMPERATURE</Text></View>
+                <Text style={styles.widgetValue}>{vitals.temp ?? 36.6} <Text style={styles.unit}>°C</Text></Text>
+                <Text style={styles.widgetDesc}>{(vitals.temp ?? 36.6) < 37.5 ? 'Normal range' : (vitals.temp ?? 36.6) < 38.5 ? 'Mild fever' : 'High fever — seek care'}</Text>
+              </View>
             </View>
+
+            {/* 🚨 SOS PANIC BUTTON */}
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#ef4444',
+                borderRadius: 20,
+                padding: 20,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: 16,
+                borderWidth: 2,
+                borderColor: 'rgba(255,100,100,0.4)',
+                shadowColor: '#ef4444',
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.6,
+                shadowRadius: 15,
+                elevation: 12,
+              }}
+              onPress={() => {
+                Vibration.vibrate([200, 100, 200]);
+                setActiveTab('clinical');
+                setClinicalSubTab('form');
+                Alert.alert('🚨 SOS Health Check', 'Enter your current vitals below and press "RUN HEALTH RISK ANALYSIS" to assess your condition and alert your caretaker if needed.', [{ text: 'OK' }]);
+              }}
+            >
+              <ShieldCheck size={28} color="#fff" style={{ marginRight: 12 }} />
+              <View>
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '900', letterSpacing: 1 }}>SOS EMERGENCY CHECKUP</Text>
+                <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '600', marginTop: 2 }}>Tap to analyze vitals &amp; alert caretaker</Text>
+              </View>
+            </TouchableOpacity>
 
             <View style={styles.hcStatusBar}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1220,9 +1262,9 @@ export default function App() {
           <View style={{ width: '100%' }}>
             <View style={styles.subTabBar}>
               {[
-                { id: 'scans',   label: 'SENSORS', Icon: CameraIcon },
-                { id: 'form',    label: 'VITALS',  Icon: FileText   },
-                { id: 'routine', label: 'ROUTINE', Icon: Activity   },
+                { id: 'scans', label: 'SENSORS', Icon: CameraIcon },
+                { id: 'form', label: 'VITALS', Icon: FileText },
+                { id: 'routine', label: 'ROUTINE', Icon: Activity },
               ].map(tab => (
                 <TouchableOpacity key={tab.id} style={[styles.subTabBtn, clinicalSubTab === tab.id && styles.subTabActiveBtn]} onPress={() => setClinicalSubTab(tab.id)}>
                   <tab.Icon size={12} color={clinicalSubTab === tab.id ? '#fff' : '#64748b'} style={{ marginRight: 4 }} />
@@ -1254,9 +1296,9 @@ export default function App() {
                     <Text style={styles.skinResultTitle}>Skin AI Analysis Report</Text>
                     {[
                       { label: 'Fatigue Status', value: skinAnalysisResult.fatigue_level },
-                      { label: 'Redness Index',  value: skinAnalysisResult.redness },
-                      { label: 'Texture Score',  value: String(skinAnalysisResult.texture_complexity) },
-                      { label: 'Risk Factor',    value: skinAnalysisResult.wellness_risk },
+                      { label: 'Redness Index', value: skinAnalysisResult.redness },
+                      { label: 'Texture Score', value: String(skinAnalysisResult.texture_complexity) },
+                      { label: 'Risk Factor', value: skinAnalysisResult.wellness_risk },
                     ].map(row => (
                       <View key={row.label} style={styles.skinMetricRow}>
                         <Text style={styles.skinMetricLabel}>{row.label}:</Text>
@@ -1343,7 +1385,7 @@ export default function App() {
                         {['Yes', 'No'].map(choice => (
                           <TouchableOpacity key={choice}
                             style={[{ flex: 1, paddingVertical: 12, borderRadius: 12, borderWidth: 1, alignItems: 'center', borderColor: '#334155' },
-                              routineData[q.key] === choice && { backgroundColor: '#6366f1', borderColor: '#6366f1' }]}
+                            routineData[q.key] === choice && { backgroundColor: '#6366f1', borderColor: '#6366f1' }]}
                             onPress={() => setRoutineData(p => ({ ...p, [q.key]: choice }))}>
                             <Text style={{ color: '#fff', fontSize: 13, fontWeight: '700' }}>{choice}</Text>
                           </TouchableOpacity>
@@ -1355,10 +1397,10 @@ export default function App() {
                   <View style={{ marginBottom: 15 }}>
                     <Text style={styles.formLabel}>PAIN LEVEL: {routineData.painLevel} / 10</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                      {[1,2,3,4,5,6,7,8,9,10].map(level => (
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(level => (
                         <TouchableOpacity key={level}
                           style={[{ width: 32, height: 32, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: '#334155' },
-                            routineData.painLevel === level && { backgroundColor: level > 7 ? '#ef4444' : '#6366f1', borderColor: level > 7 ? '#ef4444' : '#6366f1' }]}
+                          routineData.painLevel === level && { backgroundColor: level > 7 ? '#ef4444' : '#6366f1', borderColor: level > 7 ? '#ef4444' : '#6366f1' }]}
                           onPress={() => setRoutineData(p => ({ ...p, painLevel: level }))}>
                           <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{level}</Text>
                         </TouchableOpacity>
@@ -1410,7 +1452,7 @@ export default function App() {
                             {['10:00 AM', '02:00 PM'].map(slot => (
                               <TouchableOpacity key={slot}
                                 style={[{ flex: 1, paddingVertical: 10, borderRadius: 10, borderWidth: 1, alignItems: 'center', borderColor: '#334155' },
-                                  appointmentForm.time === slot && { backgroundColor: '#6366f1', borderColor: '#6366f1' }]}
+                                appointmentForm.time === slot && { backgroundColor: '#6366f1', borderColor: '#6366f1' }]}
                                 onPress={() => setAppointmentForm(p => ({ ...p, time: slot }))}>
                                 <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{slot}</Text>
                               </TouchableOpacity>
@@ -1524,9 +1566,9 @@ export default function App() {
               </View>
               {[
                 { label: 'Age / Gender', value: `${profile.age} years / ${profile.gender}` },
-                { label: 'Blood Group',  value: profile.bloodGroup, color: '#f43f5e' },
-                { label: 'Email',        value: profile.email },
-                { label: 'Phone',        value: profile.phone },
+                { label: 'Blood Group', value: profile.bloodGroup, color: '#f43f5e' },
+                { label: 'Email', value: profile.email },
+                { label: 'Phone', value: profile.phone },
               ].map(row => (
                 <View key={row.label} style={styles.profileDetailRow}>
                   <Text style={styles.profileDetailLabel}>{row.label}:</Text>
@@ -1539,8 +1581,8 @@ export default function App() {
             <View style={styles.settingsCard}>
               {[
                 { label: 'Conditions', value: profile.conditions },
-                { label: 'Allergies',  value: profile.allergies  },
-                { label: 'Emergency',  value: `${profile.emergencyName} (${profile.relationship}) - ${profile.emergencyPhone}`, color: '#fbbf24' },
+                { label: 'Allergies', value: profile.allergies },
+                { label: 'Emergency', value: `${profile.emergencyName} (${profile.relationship}) - ${profile.emergencyPhone}`, color: '#fbbf24' },
               ].map(row => (
                 <View key={row.label} style={styles.profileDetailRow}>
                   <Text style={styles.profileDetailLabel}>{row.label}:</Text>
@@ -1597,9 +1639,9 @@ export default function App() {
             <Text style={styles.tabSectionTitle}>DEVICE PORTAL</Text>
             <View style={styles.settingsCard}>
               {[
-                { label: 'Server IP',    value: serverIp },
-                { label: 'Pedometer',   value: isPedometerAvailable.toUpperCase() },
-                { label: 'HC Sync',     value: 'Every 60s', color: '#10b981' },
+                { label: 'Server IP', value: serverIp },
+                { label: 'Pedometer', value: isPedometerAvailable.toUpperCase() },
+                { label: 'HC Sync', value: 'Every 60s', color: '#10b981' },
               ].map(row => (
                 <View key={row.label} style={styles.profileDetailRow}>
                   <Text style={styles.profileDetailLabel}>{row.label}:</Text>
@@ -1681,11 +1723,11 @@ export default function App() {
       {/* ── BOTTOM TAB BAR ──────────────────────────────────────────────── */}
       <View style={styles.tabBar}>
         {[
-          { id: 'dashboard', label: 'Dashboard', Icon: Activity   },
-          { id: 'clinical',  label: 'Checks',    Icon: Stethoscope },
-          { id: 'meds',      label: 'Meds',      Icon: Pill, badge: medications.some(m => !m.taken) },
-          { id: 'chat',      label: 'Coach AI',  Icon: MessageSquare },
-          { id: 'settings',  label: 'Profile',   Icon: User        },
+          { id: 'dashboard', label: 'Dashboard', Icon: Activity },
+          { id: 'clinical', label: 'Checks', Icon: Stethoscope },
+          { id: 'meds', label: 'Meds', Icon: Pill, badge: medications.some(m => !m.taken) },
+          { id: 'chat', label: 'Coach AI', Icon: MessageSquare },
+          { id: 'settings', label: 'Profile', Icon: User },
         ].map(tab => (
           <TouchableOpacity key={tab.id} style={styles.tabBtn} onPress={() => setActiveTab(tab.id)}>
             <View style={{ position: 'relative' }}>
@@ -1696,7 +1738,7 @@ export default function App() {
           </TouchableOpacity>
         ))}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -1704,146 +1746,146 @@ export default function App() {
 // STYLES
 // ══════════════════════════════════════════════════════════════════════════════
 const styles = StyleSheet.create({
-  container:          { flex: 1, backgroundColor: '#0f172a' },
-  onboardContainer:   { flex: 1, backgroundColor: '#0f172a' },
-  onboardScroll:      { flexGrow: 1, justifyContent: 'center', padding: 30 },
-  onboardHeader:      { alignItems: 'center', marginBottom: 40 },
-  logoCircle:         { width: 72, height: 72, borderRadius: 36, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  onboardTitle:       { fontSize: 32, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
-  onboardSubtitle:    { fontSize: 10, fontWeight: '800', color: '#4f46e5', letterSpacing: 2, marginTop: 5 },
-  onboardCard:        { backgroundColor: '#1e293b', borderRadius: 28, padding: 24, borderWidth: 1, borderColor: '#334155' },
-  onboardLabel:       { fontSize: 10, fontWeight: '900', color: '#94a3b8', letterSpacing: 1.5, marginBottom: 10 },
-  onboardInput:       { backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 16, padding: 16, color: '#fff', fontSize: 15, fontWeight: 'bold', marginBottom: 24 },
-  onboardBtn:         { backgroundColor: '#6366f1', borderRadius: 16, padding: 18, alignItems: 'center' },
-  onboardBtnText:     { color: '#fff', fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
-  guideBox:           { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'rgba(99,102,241,0.1)', borderRadius: 16, padding: 14, marginTop: 20 },
-  guideText:          { flex: 1, fontSize: 11, color: '#94a3b8', lineHeight: 16 },
-  header:             { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 25, paddingTop: Platform.OS === 'ios' ? 60 : 35, paddingBottom: 20, backgroundColor: '#0f172a', borderBottomWidth: 1, borderColor: '#1e293b' },
-  welcomeText:        { fontSize: 13, fontWeight: '700', color: '#64748b' },
-  patientName:        { fontSize: 22, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
-  statusBadge:        { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  statusDot:          { width: 6, height: 6, borderRadius: 3, marginRight: 6 },
-  statusText:         { fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  scrollContent:      { padding: 20, paddingBottom: 100 },
-  insightBanner:      { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(251,191,36,0.1)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.15)', borderRadius: 24, padding: 18, marginBottom: 25 },
-  insightTitle:       { fontSize: 11, fontWeight: '900', color: '#fbbf24', letterSpacing: 1.5, textTransform: 'uppercase' },
-  insightText:        { fontSize: 13, color: '#e2e8f0', lineHeight: 18, fontWeight: '700', marginTop: 4 },
-  tabSectionTitle:    { fontSize: 10, fontWeight: '900', color: '#475569', letterSpacing: 2, marginBottom: 15 },
-  scoresRow:          { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 25 },
-  scoreCard:          { flex: 1, backgroundColor: '#1e293b', borderWidth: 1.5, borderRadius: 20, padding: 14, marginHorizontal: 4, alignItems: 'center' },
-  scoreVal:           { fontSize: 20, fontWeight: '900', color: '#fff' },
-  scoreLabel:         { fontSize: 9, fontWeight: '800', color: '#64748b', letterSpacing: 1, marginTop: 4 },
-  widgetGrid:         { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  widgetCard:         { width: (width - 50) / 2, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 18, marginBottom: 15 },
-  widgetHeader:       { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  widgetTitle:        { fontSize: 9, fontWeight: '800', color: '#64748b', letterSpacing: 1, marginLeft: 6 },
-  widgetValue:        { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
-  unit:               { fontSize: 12, color: '#64748b', fontWeight: 'bold' },
-  widgetDesc:         { fontSize: 10, color: '#94a3b8', fontWeight: '600', marginTop: 6 },
-  miniProgressBg:     { height: 5, backgroundColor: '#0f172a', borderRadius: 3, overflow: 'hidden', marginTop: 8, marginBottom: 6 },
-  miniProgressFill:   { height: '100%', borderRadius: 3 },
-  hcStatusBar:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(16,185,129,0.07)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.15)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, marginTop: 8 },
-  hcDot:              { width: 7, height: 7, borderRadius: 3.5, marginRight: 8 },
-  hcStatusText:       { fontSize: 11, fontWeight: '700', color: '#94a3b8' },
-  hcLastSync:         { fontSize: 10, fontWeight: '700', color: '#10b981' },
-  subTabBar:          { flexDirection: 'row', backgroundColor: '#0f172a', borderRadius: 16, padding: 4, marginBottom: 20, borderWidth: 1, borderColor: '#1e293b' },
-  subTabBtn:          { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 12 },
-  subTabActiveBtn:    { backgroundColor: '#6366f1' },
-  subTabBtnText:      { color: '#64748b', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  subTabActiveBtnText:{ color: '#fff' },
-  clinicalCard:       { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 18, marginBottom: 15 },
-  clinicalIconBox:    { width: 48, height: 48, borderRadius: 16, backgroundColor: '#0f172a', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  clinicalTitle:      { fontSize: 15, fontWeight: '800', color: '#fff' },
-  clinicalDesc:       { fontSize: 11, color: '#64748b', lineHeight: 15, marginTop: 4 },
-  skinResultCard:     { backgroundColor: '#1e293b', borderRadius: 24, borderWidth: 1, borderColor: '#334155', padding: 20, marginTop: 15 },
-  skinResultTitle:    { fontSize: 15, fontWeight: '900', color: '#fbbf24', marginBottom: 15 },
-  skinMetricRow:      { flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#334155', paddingVertical: 10 },
-  skinMetricLabel:    { fontSize: 12, color: '#94a3b8', fontWeight: '700' },
-  skinMetricVal:      { fontSize: 12, color: '#fff', fontWeight: 'bold' },
-  skinRecBox:         { backgroundColor: '#0f172a', borderRadius: 16, padding: 14, marginTop: 15 },
-  skinRecText:        { fontSize: 12, color: '#e2e8f0', lineHeight: 18, fontWeight: '600' },
-  formCard:           { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 20, marginBottom: 20 },
-  formGrid:           { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16, gap: 12 },
-  formInputWrapper:   { flex: 1 },
-  formLabel:          { fontSize: 9, fontWeight: '900', color: '#94a3b8', letterSpacing: 1, marginBottom: 6 },
-  formInput:          { backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, color: '#fff', fontSize: 14, fontWeight: 'bold' },
-  sosSubmitBtn:       { backgroundColor: '#f97316', borderRadius: 16, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
+  container: { flex: 1, backgroundColor: '#0f172a' },
+  onboardContainer: { flex: 1, backgroundColor: '#0f172a' },
+  onboardScroll: { flexGrow: 1, justifyContent: 'center', padding: 30 },
+  onboardHeader: { alignItems: 'center', marginBottom: 40 },
+  logoCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
+  onboardTitle: { fontSize: 32, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
+  onboardSubtitle: { fontSize: 10, fontWeight: '800', color: '#4f46e5', letterSpacing: 2, marginTop: 5 },
+  onboardCard: { backgroundColor: '#1e293b', borderRadius: 28, padding: 24, borderWidth: 1, borderColor: '#334155' },
+  onboardLabel: { fontSize: 10, fontWeight: '900', color: '#94a3b8', letterSpacing: 1.5, marginBottom: 10 },
+  onboardInput: { backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 16, padding: 16, color: '#fff', fontSize: 15, fontWeight: 'bold', marginBottom: 24 },
+  onboardBtn: { backgroundColor: '#6366f1', borderRadius: 16, padding: 18, alignItems: 'center' },
+  onboardBtnText: { color: '#fff', fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
+  guideBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'rgba(99,102,241,0.1)', borderRadius: 16, padding: 14, marginTop: 20 },
+  guideText: { flex: 1, fontSize: 11, color: '#94a3b8', lineHeight: 16 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 25, paddingTop: Platform.OS === 'ios' ? 60 : 35, paddingBottom: 20, backgroundColor: '#0f172a', borderBottomWidth: 1, borderColor: '#1e293b' },
+  welcomeText: { fontSize: 13, fontWeight: '700', color: '#64748b' },
+  patientName: { fontSize: 22, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
+  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
+  statusDot: { width: 6, height: 6, borderRadius: 3, marginRight: 6 },
+  statusText: { fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  scrollContent: { padding: 20, paddingBottom: 100 },
+  insightBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(251,191,36,0.1)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.15)', borderRadius: 24, padding: 18, marginBottom: 25 },
+  insightTitle: { fontSize: 11, fontWeight: '900', color: '#fbbf24', letterSpacing: 1.5, textTransform: 'uppercase' },
+  insightText: { fontSize: 13, color: '#e2e8f0', lineHeight: 18, fontWeight: '700', marginTop: 4 },
+  tabSectionTitle: { fontSize: 10, fontWeight: '900', color: '#475569', letterSpacing: 2, marginBottom: 15 },
+  scoresRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 25 },
+  scoreCard: { flex: 1, backgroundColor: '#1e293b', borderWidth: 1.5, borderRadius: 20, padding: 14, marginHorizontal: 4, alignItems: 'center' },
+  scoreVal: { fontSize: 20, fontWeight: '900', color: '#fff' },
+  scoreLabel: { fontSize: 9, fontWeight: '800', color: '#64748b', letterSpacing: 1, marginTop: 4 },
+  widgetGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  widgetCard: { width: (width - 50) / 2, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 18, marginBottom: 15 },
+  widgetHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  widgetTitle: { fontSize: 9, fontWeight: '800', color: '#64748b', letterSpacing: 1, marginLeft: 6 },
+  widgetValue: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: -0.5 },
+  unit: { fontSize: 12, color: '#64748b', fontWeight: 'bold' },
+  widgetDesc: { fontSize: 10, color: '#94a3b8', fontWeight: '600', marginTop: 6 },
+  miniProgressBg: { height: 5, backgroundColor: '#0f172a', borderRadius: 3, overflow: 'hidden', marginTop: 8, marginBottom: 6 },
+  miniProgressFill: { height: '100%', borderRadius: 3 },
+  hcStatusBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(16,185,129,0.07)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.15)', borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, marginTop: 8 },
+  hcDot: { width: 7, height: 7, borderRadius: 3.5, marginRight: 8 },
+  hcStatusText: { fontSize: 11, fontWeight: '700', color: '#94a3b8' },
+  hcLastSync: { fontSize: 10, fontWeight: '700', color: '#10b981' },
+  subTabBar: { flexDirection: 'row', backgroundColor: '#0f172a', borderRadius: 16, padding: 4, marginBottom: 20, borderWidth: 1, borderColor: '#1e293b' },
+  subTabBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 12 },
+  subTabActiveBtn: { backgroundColor: '#6366f1' },
+  subTabBtnText: { color: '#64748b', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  subTabActiveBtnText: { color: '#fff' },
+  clinicalCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 18, marginBottom: 15 },
+  clinicalIconBox: { width: 48, height: 48, borderRadius: 16, backgroundColor: '#0f172a', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  clinicalTitle: { fontSize: 15, fontWeight: '800', color: '#fff' },
+  clinicalDesc: { fontSize: 11, color: '#64748b', lineHeight: 15, marginTop: 4 },
+  skinResultCard: { backgroundColor: '#1e293b', borderRadius: 24, borderWidth: 1, borderColor: '#334155', padding: 20, marginTop: 15 },
+  skinResultTitle: { fontSize: 15, fontWeight: '900', color: '#fbbf24', marginBottom: 15 },
+  skinMetricRow: { flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#334155', paddingVertical: 10 },
+  skinMetricLabel: { fontSize: 12, color: '#94a3b8', fontWeight: '700' },
+  skinMetricVal: { fontSize: 12, color: '#fff', fontWeight: 'bold' },
+  skinRecBox: { backgroundColor: '#0f172a', borderRadius: 16, padding: 14, marginTop: 15 },
+  skinRecText: { fontSize: 12, color: '#e2e8f0', lineHeight: 18, fontWeight: '600' },
+  formCard: { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 20, marginBottom: 20 },
+  formGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16, gap: 12 },
+  formInputWrapper: { flex: 1 },
+  formLabel: { fontSize: 9, fontWeight: '900', color: '#94a3b8', letterSpacing: 1, marginBottom: 6 },
+  formInput: { backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, color: '#fff', fontSize: 14, fontWeight: 'bold' },
+  sosSubmitBtn: { backgroundColor: '#f97316', borderRadius: 16, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   sosSubmitBtnDisabled: { opacity: 0.6 },
-  sosSubmitBtnText:   { color: '#fff', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
-  sosResultBox:       { backgroundColor: '#1e293b', borderWidth: 1.5, borderRadius: 24, padding: 20, marginBottom: 25 },
-  sosResultTitle:     { fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
-  sosResultText:      { fontSize: 13, color: '#e2e8f0', lineHeight: 18, fontWeight: '700', marginBottom: 15 },
-  sosRecWrapper:      { backgroundColor: '#0f172a', borderRadius: 16, padding: 14 },
-  sosRecHeading:      { fontSize: 10, fontWeight: '900', color: '#fbbf24', letterSpacing: 1, marginBottom: 6 },
-  sosRecDesc:         { fontSize: 12, color: '#94a3b8', lineHeight: 17, fontWeight: '600' },
-  criticalAlertCard:  { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ef4444', borderRadius: 16, padding: 14, marginTop: 16 },
-  criticalTitle:      { fontSize: 11, fontWeight: '900', color: '#fff', letterSpacing: 1 },
-  criticalText:       { fontSize: 10, color: 'rgba(255,255,255,0.85)', fontWeight: 'bold', marginTop: 2 },
-  sosCallBtn:         { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.25)', justifyContent: 'center', alignItems: 'center', marginLeft: 10 },
-  chatWrapper:        { flex: 1 },
-  chatBox:            { height: height * 0.58, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 28, padding: 16, justifyContent: 'space-between' },
-  chatScroll:         { flex: 1, marginBottom: 10 },
-  chatBubble:         { maxWidth: '80%', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 10 },
-  userBubble:         { alignSelf: 'flex-end', backgroundColor: '#6366f1' },
-  aiBubble:           { alignSelf: 'flex-start', backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155' },
-  chatBubbleText:     { fontSize: 13, color: '#fff', lineHeight: 18, fontWeight: '600' },
-  chatInputRow:       { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 18, paddingHorizontal: 12 },
-  chatInput:          { flex: 1, height: 48, color: '#fff', fontWeight: 'bold', fontSize: 13 },
-  chatSendBtn:        { width: 32, height: 32, borderRadius: 16, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center' },
-  medBadge:           { position: 'absolute', top: -2, right: -4, width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#ef4444' },
-  medProgressCard:    { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 20, padding: 18, marginBottom: 16 },
-  medProgressLabel:   { fontSize: 13, fontWeight: '800', color: '#fff' },
-  medProgressPct:     { fontSize: 13, fontWeight: '900', color: '#6366f1' },
-  medProgressBg:      { height: 8, backgroundColor: '#0f172a', borderRadius: 4, overflow: 'hidden' },
-  medProgressFill:    { height: '100%', backgroundColor: '#6366f1', borderRadius: 4 },
-  medScanBtn:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.3)', borderRadius: 16, paddingVertical: 14, marginBottom: 14 },
-  medScanBtnText:     { color: '#f59e0b', fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
-  medCard:            { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 20, padding: 16, marginBottom: 12 },
-  medCardTaken:       { borderColor: '#1e3a2f', backgroundColor: '#0f2a1f', opacity: 0.8 },
-  medIconCircle:      { width: 46, height: 46, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 14 },
-  medName:            { fontSize: 15, fontWeight: '800', color: '#fff' },
-  medTime:            { fontSize: 11, color: '#64748b', fontWeight: '600', marginTop: 3 },
-  medCheckCircle:     { width: 28, height: 28, borderRadius: 14, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
-  addMedBtn:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#6366f1', borderStyle: 'dashed', borderRadius: 20, padding: 16, marginTop: 4, marginBottom: 16 },
-  addMedBtnText:      { color: '#6366f1', fontSize: 12, fontWeight: '900', letterSpacing: 1 },
-  medSyncNote:        { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'rgba(99,102,241,0.08)', borderRadius: 16, padding: 14, marginBottom: 20 },
-  medSyncNoteText:    { flex: 1, fontSize: 11, color: '#94a3b8', lineHeight: 16 },
-  settingsWrapper:    { flex: 1 },
-  settingsCard:       { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 20, marginBottom: 20 },
-  settingsCardTitle:  { fontSize: 16, fontWeight: '900', color: '#fff', marginBottom: 10 },
-  settingsCardDesc:   { fontSize: 12, color: '#64748b', lineHeight: 17, marginBottom: 8 },
-  healthSyncBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#10b981', borderRadius: 16, padding: 16 },
-  healthSyncBtnText:  { color: '#fff', fontSize: 12, fontWeight: '900', letterSpacing: 1 },
-  profileDetailRow:   { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#334155' },
+  sosSubmitBtnText: { color: '#fff', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+  sosResultBox: { backgroundColor: '#1e293b', borderWidth: 1.5, borderRadius: 24, padding: 20, marginBottom: 25 },
+  sosResultTitle: { fontSize: 13, fontWeight: '900', letterSpacing: 1.5 },
+  sosResultText: { fontSize: 13, color: '#e2e8f0', lineHeight: 18, fontWeight: '700', marginBottom: 15 },
+  sosRecWrapper: { backgroundColor: '#0f172a', borderRadius: 16, padding: 14 },
+  sosRecHeading: { fontSize: 10, fontWeight: '900', color: '#fbbf24', letterSpacing: 1, marginBottom: 6 },
+  sosRecDesc: { fontSize: 12, color: '#94a3b8', lineHeight: 17, fontWeight: '600' },
+  criticalAlertCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ef4444', borderRadius: 16, padding: 14, marginTop: 16 },
+  criticalTitle: { fontSize: 11, fontWeight: '900', color: '#fff', letterSpacing: 1 },
+  criticalText: { fontSize: 10, color: 'rgba(255,255,255,0.85)', fontWeight: 'bold', marginTop: 2 },
+  sosCallBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.25)', justifyContent: 'center', alignItems: 'center', marginLeft: 10 },
+  chatWrapper: { flex: 1 },
+  chatBox: { flex: 1, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 28, padding: 16, justifyContent: 'space-between' },
+  chatScroll: { flex: 1, marginBottom: 10 },
+  chatBubble: { maxWidth: '80%', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 10 },
+  userBubble: { alignSelf: 'flex-end', backgroundColor: '#6366f1' },
+  aiBubble: { alignSelf: 'flex-start', backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155' },
+  chatBubbleText: { fontSize: 13, color: '#fff', lineHeight: 18, fontWeight: '600' },
+  chatInputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0f172a', borderWidth: 1, borderColor: '#334155', borderRadius: 18, paddingHorizontal: 12 },
+  chatInput: { flex: 1, height: 48, color: '#fff', fontWeight: 'bold', fontSize: 13 },
+  chatSendBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center' },
+  medBadge: { position: 'absolute', top: -2, right: -4, width: 7, height: 7, borderRadius: 3.5, backgroundColor: '#ef4444' },
+  medProgressCard: { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 20, padding: 18, marginBottom: 16 },
+  medProgressLabel: { fontSize: 13, fontWeight: '800', color: '#fff' },
+  medProgressPct: { fontSize: 13, fontWeight: '900', color: '#6366f1' },
+  medProgressBg: { height: 8, backgroundColor: '#0f172a', borderRadius: 4, overflow: 'hidden' },
+  medProgressFill: { height: '100%', backgroundColor: '#6366f1', borderRadius: 4 },
+  medScanBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.3)', borderRadius: 16, paddingVertical: 14, marginBottom: 14 },
+  medScanBtnText: { color: '#f59e0b', fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
+  medCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 20, padding: 16, marginBottom: 12 },
+  medCardTaken: { borderColor: '#1e3a2f', backgroundColor: '#0f2a1f', opacity: 0.8 },
+  medIconCircle: { width: 46, height: 46, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 14 },
+  medName: { fontSize: 15, fontWeight: '800', color: '#fff' },
+  medTime: { fontSize: 11, color: '#64748b', fontWeight: '600', marginTop: 3 },
+  medCheckCircle: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
+  addMedBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#6366f1', borderStyle: 'dashed', borderRadius: 20, padding: 16, marginTop: 4, marginBottom: 16 },
+  addMedBtnText: { color: '#6366f1', fontSize: 12, fontWeight: '900', letterSpacing: 1 },
+  medSyncNote: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: 'rgba(99,102,241,0.08)', borderRadius: 16, padding: 14, marginBottom: 20 },
+  medSyncNoteText: { flex: 1, fontSize: 11, color: '#94a3b8', lineHeight: 16 },
+  settingsWrapper: { flex: 1 },
+  settingsCard: { backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 24, padding: 20, marginBottom: 20 },
+  settingsCardTitle: { fontSize: 16, fontWeight: '900', color: '#fff', marginBottom: 10 },
+  settingsCardDesc: { fontSize: 12, color: '#64748b', lineHeight: 17, marginBottom: 8 },
+  healthSyncBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#10b981', borderRadius: 16, padding: 16 },
+  healthSyncBtnText: { color: '#fff', fontSize: 12, fontWeight: '900', letterSpacing: 1 },
+  profileDetailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#334155' },
   profileDetailLabel: { fontSize: 13, color: '#94a3b8', fontWeight: '700' },
-  profileDetailVal:   { fontSize: 13, color: '#fff', fontWeight: 'bold' },
-  disconnectBtn:      { backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1.5, borderColor: 'rgba(239,68,68,0.2)', borderRadius: 16, padding: 16, alignItems: 'center', marginTop: 20 },
-  disconnectBtnText:  { color: '#ef4444', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
-  hcChip:             { marginLeft: 'auto', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
-  hcChipText:         { fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  profileAvatarCircle:{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(99,102,241,0.15)', alignItems: 'center', justifyContent: 'center' },
-  profileNameText:    { fontSize: 16, fontWeight: '900', color: '#fff' },
-  profileSubText:     { fontSize: 11, color: '#64748b', fontWeight: '800', marginTop: 2 },
-  reportItemCard:     { backgroundColor: '#0f172a', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#334155' },
-  reportFileName:     { fontSize: 12, fontWeight: '900', color: '#fff', flex: 1 },
-  reportTimestamp:    { fontSize: 9, color: '#64748b', fontWeight: '800', marginBottom: 10 },
-  reportAnalysisBox:  { backgroundColor: 'rgba(99,102,241,0.05)', borderRadius: 10, padding: 10 },
+  profileDetailVal: { fontSize: 13, color: '#fff', fontWeight: 'bold' },
+  disconnectBtn: { backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1.5, borderColor: 'rgba(239,68,68,0.2)', borderRadius: 16, padding: 16, alignItems: 'center', marginTop: 20 },
+  disconnectBtnText: { color: '#ef4444', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+  hcChip: { marginLeft: 'auto', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+  hcChipText: { fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  profileAvatarCircle: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(99,102,241,0.15)', alignItems: 'center', justifyContent: 'center' },
+  profileNameText: { fontSize: 16, fontWeight: '900', color: '#fff' },
+  profileSubText: { fontSize: 11, color: '#64748b', fontWeight: '800', marginTop: 2 },
+  reportItemCard: { backgroundColor: '#0f172a', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#334155' },
+  reportFileName: { fontSize: 12, fontWeight: '900', color: '#fff', flex: 1 },
+  reportTimestamp: { fontSize: 9, color: '#64748b', fontWeight: '800', marginBottom: 10 },
+  reportAnalysisBox: { backgroundColor: 'rgba(99,102,241,0.05)', borderRadius: 10, padding: 10 },
   reportAnalysisText: { fontSize: 11, color: '#94a3b8', lineHeight: 15, fontWeight: '600' },
-  overlayContainer:   { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.95)', justifyContent: 'center', alignItems: 'center', padding: 30, zIndex: 999 },
-  overlayHUD:         { width: '100%', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 32, padding: 30, alignItems: 'center' },
-  hudTitle:           { fontSize: 15, fontWeight: '900', color: '#fff', letterSpacing: 1.5, marginTop: 15, textAlign: 'center' },
-  hudSubtitle:        { fontSize: 12, color: '#64748b', marginTop: 6, textAlign: 'center', fontWeight: '600' },
+  overlayContainer: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.95)', justifyContent: 'center', alignItems: 'center', padding: 30, zIndex: 999 },
+  overlayHUD: { width: '100%', backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', borderRadius: 32, padding: 30, alignItems: 'center' },
+  hudTitle: { fontSize: 15, fontWeight: '900', color: '#fff', letterSpacing: 1.5, marginTop: 15, textAlign: 'center' },
+  hudSubtitle: { fontSize: 12, color: '#64748b', marginTop: 6, textAlign: 'center', fontWeight: '600' },
   oscilloscopeContainer: { flexDirection: 'row', alignItems: 'center', height: 60, marginVertical: 25 },
-  oscilloscopeBar:    { width: 6, backgroundColor: '#0ea5e9', marginHorizontal: 3, borderRadius: 3 },
+  oscilloscopeBar: { width: 6, backgroundColor: '#0ea5e9', marginHorizontal: 3, borderRadius: 3 },
   hudProgressBarContainer: { width: '100%', height: 8, backgroundColor: '#0f172a', borderRadius: 4, overflow: 'hidden', marginTop: 25 },
-  hudProgressBar:     { height: '100%', backgroundColor: '#f43f5e' },
-  hudProgressPct:     { fontSize: 24, fontWeight: '900', color: '#fff', marginTop: 15 },
-  scanActionBtn:      { flex: 1, minHeight: 48, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
-  scanActionBtnText:  { color: '#fff', fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
-  tabBar:             { flexDirection: 'row', position: 'absolute', bottom: 0, left: 0, right: 0, height: 75, backgroundColor: '#1e293b', borderTopWidth: 1, borderColor: '#334155', paddingBottom: Platform.OS === 'ios' ? 20 : 10, paddingTop: 10, zIndex: 99 },
-  tabBtn:             { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tabLabel:           { fontSize: 9, fontWeight: '800', marginTop: 4 },
-  voiceFloatBtn:      { position: 'absolute', bottom: 90, right: 20, width: 60, height: 60, borderRadius: 30, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center', elevation: 8, zIndex: 1000 },
+  hudProgressBar: { height: '100%', backgroundColor: '#f43f5e' },
+  hudProgressPct: { fontSize: 24, fontWeight: '900', color: '#fff', marginTop: 15 },
+  scanActionBtn: { flex: 1, minHeight: 48, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
+  scanActionBtnText: { color: '#fff', fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
+  tabBar: { flexDirection: 'row', position: 'absolute', bottom: 0, left: 0, right: 0, height: 75, backgroundColor: '#1e293b', borderTopWidth: 1, borderColor: '#334155', paddingBottom: Platform.OS === 'ios' ? 20 : 10, paddingTop: 10, zIndex: 99 },
+  tabBtn: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  tabLabel: { fontSize: 9, fontWeight: '800', marginTop: 4 },
+  voiceFloatBtn: { position: 'absolute', bottom: 90, right: 20, width: 60, height: 60, borderRadius: 30, backgroundColor: '#6366f1', justifyContent: 'center', alignItems: 'center', elevation: 8, zIndex: 1000 },
   voiceFloatBtnListening: { backgroundColor: '#ef4444' },
-  voiceFloatBtnProcessing:{ backgroundColor: '#f59e0b' },
+  voiceFloatBtnProcessing: { backgroundColor: '#f59e0b' },
 });

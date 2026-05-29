@@ -1,0 +1,9 @@
+168: energy: 90,        // ← ADD THIS
+651: if (data.scores) setHealthScore(data.scores.overall);
+967: const energy = Math.min(100, Math.round((v.sleep / 8) * 100));
+968: const recovery = Math.min(100, Math.round((energy * 0.6) + (v.hr < 75 ? 40 : 20)));
+980: scores: { stress, energy, recovery },
+1009: const scores = data?.scores || { energy: 0, stress: 0, recovery: 0 };
+1010: const overall = Math.round(((scores.energy || 0) + (100 - (scores.stress || 0)) + (scores.recovery || 0)) / 3);
+1659: { label: 'Energy', value: realTimeData?.scores?.energy || 90, color: 'text-amber-400', border: 'border-amber-500/20', bg: 'bg-amber-500/10' },
+2015: { label: 'Energy', value: realTimeData?.scores?.energy || 90, unit: '/100', status: 'Good', color: 'emerald', icon: Zap, key: 'energy' },

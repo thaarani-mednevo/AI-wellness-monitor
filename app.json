@@ -13,6 +13,11 @@
         "android.permission.health.READ_SLEEP",
         "android.permission.health.WRITE_STEPS"
       ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "03c4fba2-5f1f-4798-9ce0-f8ba5ad7bd33"
+      }
     }
   }
 }

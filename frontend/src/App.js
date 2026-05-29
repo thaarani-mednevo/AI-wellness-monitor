@@ -157,7 +157,20 @@ const apiClient = axios.create({ baseURL: API_BASE_URL, timeout: 120000 }); // I
 function App() {
   const [patientId, setPatientId] = useState('thaarani');
   const [wsConnected, setWsConnected] = useState(false);
-  const [vitals, setVitals] = useState({ hr: 72, steps: 0, sleep: 7.0, hydration: 1.5, breathing_rate: 16, hrv: 45, calories: 1350 });
+  const [vitals, setVitals] = useState({
+    hr: 72,
+    steps: 0,
+    sleep: 7.0,
+    hydration: 1.5,
+    breathing_rate: 16,
+    hrv: 45,
+    calories: 1350,
+    energy: 90,        // ← ADD THIS
+    recovery: 85,      // ← ADD THIS
+    stress: 25,        // ← ADD THIS
+    bp: '120/80',      // ← ADD THIS
+    ai_insight: "Your vitals are steady. Stay hydrated today."  // ← ADD THIS
+  });
   const [medReminders, setMedReminders] = useState([]);
   const [lastSyncTime, setLastSyncTime] = useState(null);
   const [hcSyncStatus, setHcSyncStatus] = useState('idle');
@@ -630,141 +643,141 @@ function App() {
       };
 
       wsInstance.onmessage = (event) => {
-  if (!active) return;
-  const data = JSON.parse(event.data);
-  setWsData(data);
+        if (!active) return;
+        const data = JSON.parse(event.data);
+        setWsData(data);
 
-  // ── SCORES ──────────────────────────────────────────────────
-  if (data.scores) setHealthScore(data.scores.overall);
-  if (data.ai_insight) setAiAnalysis(data.ai_insight);
+        // ── SCORES ──────────────────────────────────────────────────
+        if (data.scores) setHealthScore(data.scores.overall);
+        if (data.ai_insight) setAiAnalysis(data.ai_insight);
 
-  // ── VITALS: nested (from backend) OR flat (from mobile) ─────
-  if (data.vitals) {
-    setVitals(v => ({
-      ...v,
-      hr:             data.vitals.heart_rate?.value      ?? v.hr,
-      breathing_rate: data.vitals.breathing_rate?.value  ?? v.breathing_rate,
-      steps:          data.vitals.steps?.value           ?? v.steps,
-      sleep:          data.vitals.sleep?.value           ?? v.sleep,
-      hydration:      data.vitals.hydration?.value       ?? v.hydration,
-      bp:             data.vitals.bp?.value ?? data.vitals.blood_pressure?.value ?? v.bp,
-      hrv:            data.vitals.hrv?.value             ?? v.hrv,
-      calories:       data.vitals.calories?.value        ?? v.calories,
-    }));
-  } else if (data.source === 'mobile' && data.hr !== undefined) {
-    // flat format sent directly by mobile
-    setVitals(v => ({
-      ...v,
-      hr:             data.hr             ?? v.hr,
-      sleep:          data.sleep          ?? v.sleep,
-      steps:          data.steps          ?? v.steps,
-      hydration:      data.hydration      ?? v.hydration,
-      breathing_rate: data.breathing_rate ?? v.breathing_rate,
-      hrv:            data.hrv            ?? v.hrv,
-      bp:             data.bp             ?? v.bp,
-      calories:       data.calories       ?? v.calories,
-    }));
-  }
+        // ── VITALS: nested (from backend) OR flat (from mobile) ─────
+        if (data.vitals) {
+          setVitals(v => ({
+            ...v,
+            hr: data.vitals.heart_rate?.value ?? v.hr,
+            breathing_rate: data.vitals.breathing_rate?.value ?? v.breathing_rate,
+            steps: data.vitals.steps?.value ?? v.steps,
+            sleep: data.vitals.sleep?.value ?? v.sleep,
+            hydration: data.vitals.hydration?.value ?? v.hydration,
+            bp: data.vitals.bp?.value ?? data.vitals.blood_pressure?.value ?? v.bp,
+            hrv: data.vitals.hrv?.value ?? v.hrv,
+            calories: data.vitals.calories?.value ?? v.calories,
+          }));
+        } else if (data.source === 'mobile' && data.hr !== undefined) {
+          // flat format sent directly by mobile
+          setVitals(v => ({
+            ...v,
+            hr: data.hr ?? v.hr,
+            sleep: data.sleep ?? v.sleep,
+            steps: data.steps ?? v.steps,
+            hydration: data.hydration ?? v.hydration,
+            breathing_rate: data.breathing_rate ?? v.breathing_rate,
+            hrv: data.hrv ?? v.hrv,
+            bp: data.bp ?? v.bp,
+            calories: data.calories ?? v.calories,
+          }));
+        }
 
-  // ── MEDICATIONS ──────────────────────────────────────────────
-  if (data.reminders && Array.isArray(data.reminders)) {
-    setMedReminders(data.reminders);
-  }
+        // ── MEDICATIONS ──────────────────────────────────────────────
+        if (data.reminders && Array.isArray(data.reminders)) {
+          setMedReminders(data.reminders);
+        }
 
-  // ── CHAT ─────────────────────────────────────────────────────
-  if (data.chat_message) {
-    setMessages(prev => {
-      const senderRole = data.chat_message.sender === 'user' ? 'user' : 'bot';
-      const exists = prev.some(
-        m => m.text === data.chat_message.text && m.role === senderRole
-      );
-      if (exists) return prev;
-      return [...prev, {
-        role: senderRole,
-        text: data.chat_message.text,
-        assistant_name: data.chat_message.sender === 'ai' ? 'Mobile Assistant' : undefined
-      }];
-    });
-  }
+        // ── CHAT ─────────────────────────────────────────────────────
+        if (data.chat_message) {
+          setMessages(prev => {
+            const senderRole = data.chat_message.sender === 'user' ? 'user' : 'bot';
+            const exists = prev.some(
+              m => m.text === data.chat_message.text && m.role === senderRole
+            );
+            if (exists) return prev;
+            return [...prev, {
+              role: senderRole,
+              text: data.chat_message.text,
+              assistant_name: data.chat_message.sender === 'ai' ? 'Mobile Assistant' : undefined
+            }];
+          });
+        }
 
-  // ── ROUTINE RESULT ───────────────────────────────────────────
-  if (data.routine_result) {
-    setRoutineResult(data.routine_result);
-    if (data.routine_result.recommended_doctor_id) {
-      setAppointmentForm(prev => ({
-        ...prev,
-        doctorId: data.routine_result.recommended_doctor_id
-      }));
-    }
-  }
+        // ── ROUTINE RESULT ───────────────────────────────────────────
+        if (data.routine_result) {
+          setRoutineResult(data.routine_result);
+          if (data.routine_result.recommended_doctor_id) {
+            setAppointmentForm(prev => ({
+              ...prev,
+              doctorId: data.routine_result.recommended_doctor_id
+            }));
+          }
+        }
 
-  // ── APPOINTMENT ──────────────────────────────────────────────
-  if (data.appointment) {
-    setAppointmentConfirmed(data.appointment);
-  }
+        // ── APPOINTMENT ──────────────────────────────────────────────
+        if (data.appointment) {
+          setAppointmentConfirmed(data.appointment);
+        }
 
-  // ── CHECKUP / SOS RESULT ─────────────────────────────────────
-  if (data.checkup_result) {
-    setSosResult(data.checkup_result);
-    if (data.checkup_result.vitals) {
-      setVitals(v => ({
-        ...v,
-        hr:        data.checkup_result.vitals.hr        ?? v.hr,
-        bp:        data.checkup_result.vitals.bp        ?? v.bp,
-        steps:     data.checkup_result.vitals.steps     ?? v.steps,
-        sleep:     data.checkup_result.vitals.sleep_hours ?? v.sleep,
-        hydration: data.checkup_result.vitals.hydration_liters ?? v.hydration,
-      }));
-    }
-  }
+        // ── CHECKUP / SOS RESULT ─────────────────────────────────────
+        if (data.checkup_result) {
+          setSosResult(data.checkup_result);
+          if (data.checkup_result.vitals) {
+            setVitals(v => ({
+              ...v,
+              hr: data.checkup_result.vitals.hr ?? v.hr,
+              bp: data.checkup_result.vitals.bp ?? v.bp,
+              steps: data.checkup_result.vitals.steps ?? v.steps,
+              sleep: data.checkup_result.vitals.sleep_hours ?? v.sleep,
+              hydration: data.checkup_result.vitals.hydration_liters ?? v.hydration,
+            }));
+          }
+        }
 
-  // ── HRV / HEALTH ANALYSIS ────────────────────────────────────
-  if (data.hrv_result) {
-    setHrvResult(data.hrv_result);
-  }
+        // ── HRV / HEALTH ANALYSIS ────────────────────────────────────
+        if (data.hrv_result) {
+          setHrvResult(data.hrv_result);
+        }
 
-  // ── SKIN ANALYSIS ────────────────────────────────────────────
-  if (data.skin_analysis) {
-    setSkinAnalysisResult(data.skin_analysis);
-  }
+        // ── SKIN ANALYSIS ────────────────────────────────────────────
+        if (data.skin_analysis) {
+          setSkinAnalysisResult(data.skin_analysis);
+        }
 
-  // ── PROFILE PATCH ────────────────────────────────────────────
-  if (data.profile_patch) {
-    fetchProfile();
-  }
+        // ── PROFILE PATCH ────────────────────────────────────────────
+        if (data.profile_patch) {
+          fetchProfile();
+        }
 
-  // ── PROFILE DIRECT UPDATE ────────────────────────────────────
-  if (data.profile_update) {
-    const p = data.profile_update;
-    setUserProfile(prev => ({ ...(prev || {}), ...p }));
-    setProfile(prev => ({ ...prev, ...p }));
-  }
+        // ── PROFILE DIRECT UPDATE ────────────────────────────────────
+        if (data.profile_update) {
+          const p = data.profile_update;
+          setUserProfile(prev => ({ ...(prev || {}), ...p }));
+          setProfile(prev => ({ ...prev, ...p }));
+        }
 
-  // ── USER ID / NAME ───────────────────────────────────────────
-  if (data.user_id) {
-    const capitalized = data.user_id.charAt(0).toUpperCase() + data.user_id.slice(1);
-    setUserProfile(prev => {
-      if (!prev || prev.name !== capitalized) {
-        return { ...(prev || { age: 24, weight: 62, blood_group: 'O+' }), name: capitalized };
-      }
-      return prev;
-    });
-  }
+        // ── USER ID / NAME ───────────────────────────────────────────
+        if (data.user_id) {
+          const capitalized = data.user_id.charAt(0).toUpperCase() + data.user_id.slice(1);
+          setUserProfile(prev => {
+            if (!prev || prev.name !== capitalized) {
+              return { ...(prev || { age: 24, weight: 62, blood_group: 'O+' }), name: capitalized };
+            }
+            return prev;
+          });
+        }
 
-  // ── VOICE ACTIONS ────────────────────────────────────────────
-  if (data.voice_actions) {
-    data.voice_actions.forEach(actionObj => {
-      if (actionObj.action === 'navigate') setActiveTab(actionObj.target);
-      else if (actionObj.action === 'trigger') {
-        const el = document.getElementById(actionObj.target);
-        if (el) el.click();
-      } else if (actionObj.action === 'set_profile') {
-        const targetField = actionObj.target === 'full_name' ? 'name' : actionObj.target;
-        setProfile(prev => ({ ...prev, [targetField]: actionObj.value }));
-      }
-    });
-  }
-};
+        // ── VOICE ACTIONS ────────────────────────────────────────────
+        if (data.voice_actions) {
+          data.voice_actions.forEach(actionObj => {
+            if (actionObj.action === 'navigate') setActiveTab(actionObj.target);
+            else if (actionObj.action === 'trigger') {
+              const el = document.getElementById(actionObj.target);
+              if (el) el.click();
+            } else if (actionObj.action === 'set_profile') {
+              const targetField = actionObj.target === 'full_name' ? 'name' : actionObj.target;
+              setProfile(prev => ({ ...prev, [targetField]: actionObj.value }));
+            }
+          });
+        }
+      };
 
 
       wsInstance.onclose = () => {
@@ -982,7 +995,9 @@ function App() {
     };
   };
 
-  const realTimeData = wsData || getRuleEngineResults();
+
+  const realTimeData = wsData || getRuleEngineResults(vitals);
+
 
   const fetchAIHealth = async (v = vitals) => {
     setLoading(true);
@@ -1641,9 +1656,9 @@ function App() {
 
             <div className="mb-6 grid grid-cols-3 gap-6">
               {[
-                { label: 'Energy', value: realTimeData.scores.energy, color: 'text-amber-400', border: 'border-amber-500/20', bg: 'bg-amber-500/10' },
-                { label: 'Recovery', value: realTimeData.scores.recovery, color: 'text-indigo-400', border: 'border-indigo-500/20', bg: 'bg-indigo-500/10' },
-                { label: 'Stress', value: realTimeData.scores.stress, color: 'text-rose-400', border: 'border-rose-500/20', bg: 'bg-rose-500/10' },
+                { label: 'Energy', value: realTimeData?.scores?.energy || 90, color: 'text-amber-400', border: 'border-amber-500/20', bg: 'bg-amber-500/10' },
+                { label: 'Recovery', value: realTimeData?.scores?.recovery || 85, color: 'text-indigo-400', border: 'border-indigo-500/20', bg: 'bg-indigo-500/10' },
+                { label: 'Stress', value: realTimeData?.scores?.stress || 25, color: 'text-rose-400', border: 'border-rose-500/20', bg: 'bg-rose-500/10' },
               ].map(card => (
                 <div key={card.label} className={`rounded-[2rem] p-6 shadow-sm border flex flex-col items-center text-center ${card.bg} ${card.border}`}>
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{card.label}</p>
@@ -1800,8 +1815,8 @@ function App() {
                         apiClient.post('/chat/voice', { session_id: chatSessionId, voice: v.id }).catch(() => { });
                       }}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all ${selectedVoice === v.id
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                          : 'bg-slate-900 text-slate-500 border-slate-800 hover:border-indigo-500 hover:text-white'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                        : 'bg-slate-900 text-slate-500 border-slate-800 hover:border-indigo-500 hover:text-white'
                         }`}
                     >
                       <span>{v.emoji}</span>
@@ -1995,12 +2010,12 @@ function App() {
           <div className="space-y-8">
             <div className="grid grid-cols-6 gap-4">
               {[
-                { label: 'Heart Rate', value: vitals.hr, unit: 'bpm', status: realTimeData.state.heart, color: 'rose', icon: Heart, key: 'hr' },
-                { label: 'Stress', value: realTimeData.scores.stress, unit: '/100', status: 'Normal', color: 'amber', icon: Zap, key: 'stress' },
-                { label: 'Energy', value: realTimeData.scores.energy, unit: '/100', status: 'Good', color: 'emerald', icon: Zap, key: 'energy' },
-                { label: 'Recovery', value: realTimeData.scores.recovery, unit: '/100', status: 'Moderate', color: 'purple', icon: Sparkles, key: 'recovery' },
-                { label: 'Steps', value: vitals.steps.toLocaleString(), unit: 'steps', status: realTimeData.state.activity, color: 'sky', icon: Activity, key: 'steps' },
-                { label: 'Sleep', value: vitals.sleep, unit: 'hrs', status: realTimeData.state.sleep, color: 'indigo', icon: Moon, key: 'sleep' },
+                { label: 'Heart Rate', value: vitals.hr, unit: 'bpm', status: realTimeData?.state?.heart || 'normal', color: 'rose', icon: Heart, key: 'hr' },
+                { label: 'Stress', value: realTimeData?.scores?.stress || 25, unit: '/100', status: 'Normal', color: 'amber', icon: Zap, key: 'stress' },
+                { label: 'Energy', value: realTimeData?.scores?.energy || 90, unit: '/100', status: 'Good', color: 'emerald', icon: Zap, key: 'energy' },
+                { label: 'Recovery', value: realTimeData?.scores?.recovery || 85, unit: '/100', status: 'Moderate', color: 'purple', icon: Sparkles, key: 'recovery' },
+                { label: 'Steps', value: vitals.steps.toLocaleString(), unit: 'steps', status: realTimeData?.state?.activity || 'low', color: 'sky', icon: Activity, key: 'steps' },
+                { label: 'Sleep', value: vitals.sleep, unit: 'hrs', status: realTimeData?.state?.sleep || 'good', color: 'indigo', icon: Moon, key: 'sleep' },
               ].map(stat => (
                 <div key={stat.label}
                   onClick={() => setActiveTrendMetric(stat.key === 'hr' || stat.key === 'steps' ? stat.key : activeTrendMetric)}
@@ -2147,8 +2162,8 @@ function App() {
                           <div className="flex items-center justify-between">
                             <p className="text-white font-black text-lg">🍽 {scannedFood.detected}</p>
                             <span className={`text-[9px] font-black px-3 py-1 rounded-full uppercase ${scannedFood.verdict === 'excellent' ? 'bg-emerald-500/20 text-emerald-400' :
-                                scannedFood.verdict === 'good' ? 'bg-sky-500/20 text-sky-400' :
-                                  scannedFood.verdict === 'avoid' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'
+                              scannedFood.verdict === 'good' ? 'bg-sky-500/20 text-sky-400' :
+                                scannedFood.verdict === 'avoid' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'
                               }`}>{scannedFood.verdict_label}</span>
                           </div>
                           <div className="grid grid-cols-4 gap-2">
@@ -3796,8 +3811,8 @@ function App() {
                     <div className="flex items-center gap-3 mb-2">
                       <Sparkles size={32} className="text-indigo-400 animate-bounce" />
                       <span className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest ${scannedFood.verdict === 'excellent' ? 'bg-emerald-500/20 text-emerald-400' :
-                          scannedFood.verdict === 'good' ? 'bg-sky-500/20 text-sky-400' :
-                            scannedFood.verdict === 'avoid' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'
+                        scannedFood.verdict === 'good' ? 'bg-sky-500/20 text-sky-400' :
+                          scannedFood.verdict === 'avoid' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'
                         }`}>{scannedFood.verdict_label}</span>
                     </div>
 
@@ -3865,10 +3880,10 @@ function App() {
           <button
             onClick={isListeningGlobal ? () => { } : handleGlobalVoiceInput}
             className={`w-16 h-16 flex items-center justify-center rounded-full shadow-2xl transition-all ${isListeningGlobal
-                ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_50px_rgba(244,63,94,0.6)] scale-110'
-                : isProcessingVoice
-                  ? 'bg-amber-500 animate-spin text-white shadow-[0_0_30px_rgba(245,158,11,0.5)]'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white hover:scale-105 shadow-[0_10px_30px_rgba(79,70,229,0.4)]'
+              ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_50px_rgba(244,63,94,0.6)] scale-110'
+              : isProcessingVoice
+                ? 'bg-amber-500 animate-spin text-white shadow-[0_0_30px_rgba(245,158,11,0.5)]'
+                : 'bg-indigo-600 hover:bg-indigo-500 text-white hover:scale-105 shadow-[0_10px_30px_rgba(79,70,229,0.4)]'
               }`}
             title="Global Voice Assistant"
           >
